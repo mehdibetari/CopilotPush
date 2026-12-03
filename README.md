@@ -41,6 +41,13 @@ CPUSH on|off|status
 ```
 Elle crée/supprime le drapeau `~/.copilot/ntfy/disabled`, lu par le hook à chaque événement : l'effet est **immédiat**, sans redémarrer Copilot (utilisable aussi via `!CPUSH` dans Copilot). Si le hook a été chargé avant la mise à jour, redémarrer Copilot une fois.
 
+## Problème connu : messages reçus sans bannière ni son sur iPhone
+Constaté le 2026-12-03. Les messages arrivent bien dans le topic de l'app ntfy (le serveur ntfy.sh les a reçus, côté Windows tout est OK), mais iOS n'affiche ni bannière ni son.
+- Priorité 5 : alerte reçue (un test direct a fonctionné).
+- Priorité 4 (utilisée pour « autorisation requise » / « réponse attendue ») et priorité 3 (« terminé ») : aucune alerte.
+- Cause non élucidée (réglages iOS de ntfy, Concentration, ou livraison push iOS pour les priorités < 5).
+- Pistes à reprendre : passer les notifications d'attention en priorité 5 (`-Priority 5` dans `copilot-notify-hook.ps1`), revérifier Réglages iOS → Notifications → ntfy (bannières, sons, résumé programmé), Concentration, désabonnement/réabonnement au topic.
+
 ## Désactiver
 ```powershell
 .\scripts\uninstall.ps1             # supprime hook + scripts + topic
