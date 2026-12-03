@@ -48,6 +48,9 @@ icacls $cfgPath /inheritance:r /grant:r "$($env:USERNAME):(R,W)" | Out-Null
 $cmd = '& (Join-Path $env:USERPROFILE ''.copilot\ntfy\copilot-notify-hook.ps1'')'
 $entry = [ordered]@{ type = 'command'; powershell = $cmd; timeoutSec = 20 }
 $hooks = [ordered]@{ notification = @($entry) }
+# ask_user ne déclenche pas l'événement notification (vérifié) : hook preToolUse dédié
+$ask = [ordered]@{ type = 'command'; powershell = $cmd + ' -Event askUser'; matcher = 'ask_user'; timeoutSec = 20 }
+$hooks.preToolUse = @($ask)
 if ($EnableAgentStop) {
     $stop = [ordered]@{ type = 'command'; powershell = $cmd + ' -Event agentStop'; timeoutSec = 20 }
     $hooks.agentStop = @($stop)

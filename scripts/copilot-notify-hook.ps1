@@ -32,6 +32,14 @@ try {
 
     $type = Get-Field $p @('notification_type', 'notificationType', 'type', 'kind', 'reason')
     if ($Event -eq 'agentStop') { $type = 'stop' }
+    if ($Event -eq 'askUser') {
+        $type = 'elicitation'
+        # ask_user ne déclenche pas l'événement notification : on lit la question dans toolArgs
+        try {
+            $ta = $p.toolArgs; if ($ta -is [string]) { $ta = $ta | ConvertFrom-Json }
+            if ($ta.message) { $p | Add-Member -NotePropertyName message -NotePropertyValue ([string]$ta.message) -Force }
+        } catch { }
+    }
     $text = Get-Field $p @('message', 'text', 'body', 'title')
     if (-not $text -and $Event -eq 'agentStop') { $text = 'Copilot a terminé sa réponse.' }
     $cwd = Get-Field $p @('cwd')
