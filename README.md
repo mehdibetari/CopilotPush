@@ -8,7 +8,8 @@ Envoie une notification push sur iPhone + un son Windows quand Copilot CLI (Wind
 - Commande Windows : champ `powershell`; `timeoutSec` par défaut 30 s.
 
 ## Limites
-- La documentation de la version 1.0.119 ne détaille pas les champs du JSON de l'événement `notification` ni les valeurs `permission_prompt` / `elicitation_dialog`. Le script cherche donc le type dans `notification_type`, `notificationType`, `type`, `kind`, `reason` et adapte titre/contenu (permission → « autorisation requise », elicitation → « réponse attendue », sinon « attention requise »).
+- Événements réels observés (1.0.119) : `notification` avec `notification_type` = `permission_prompt` ou `elicitation_dialog` (champs `message`, `title`, `cwd`), `agentStop`, et `preToolUse` (`toolName`, `toolArgs`).
+- `ask_user` : un hook `preToolUse` (matcher `ask_user`) notifie immédiatement avec la question ; l'événement `notification` `elicitation_dialog` qui suit est dédoublonné (60 s).
 - Mettre `"debug": true` dans `~/.copilot/ntfy/config.json` journalise les payloads réels dans `~/.copilot/ntfy/debug.log` (sans le topic) pour affiner le mapping.
 - Le topic ntfy est un secret de fait (topics publics sur ntfy.sh) : choisissez un nom long et aléatoire.
 - Les hooks sont chargés au démarrage : redémarrez Copilot CLI après installation.

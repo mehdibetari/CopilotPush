@@ -22,6 +22,7 @@ try {
     if ($cfg -and $cfg.debug) {
         Add-Content -Path (Join-Path $dir 'debug.log') -Value ("{0} [{1}] {2}" -f (Get-Date -Format s), $Event, $raw)
     }
+    if ($Event -eq 'probe') { exit 0 }
 
     function Get-Field($obj, [string[]]$names) {
         foreach ($n in $names) {
@@ -34,6 +35,14 @@ try {
     if ($Event -eq 'agentStop') { $type = 'stop' }
     if ($Event -eq 'askUser') {
         $type = 'elicitation'
+        Set-Content -Path (Join-Path $dir 'last-ask') -Value (Get-Date).Ticks
+    }
+    # Évite le doublon : l'événement notification suit de peu le hook askUser
+    if ($Event -eq 'notification' -and $type -match 'elicitation') {
+        $la = Join-Path $dir 'last-ask'
+        if ((Test-Path $la) -and (((Get-Date).Ticks - [int64](Get-Content $la -Raw)) -lt 600000000)) { exit 0 }
+    }
+    if ($Event -eq 'askUser') {
         # ask_user ne déclenche pas l'événement notification : on lit la question dans toolArgs
         try {
             $ta = $p.toolArgs; if ($ta -is [string]) { $ta = $ta | ConvertFrom-Json }
