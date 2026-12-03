@@ -1,18 +1,19 @@
 ﻿param([ValidateSet('toggle', 'on', 'off', 'status')][string]$Action = 'toggle')
 
-$hooks = Join-Path $env:USERPROFILE '.copilot\hooks'
-$on = Join-Path $hooks 'ntfy-notify.json'
-$off = "$on.off"
+# Le hook reste chargé ; il lit ce drapeau à chaque événement (effet immédiat).
+$dir = Join-Path $env:USERPROFILE '.copilot\ntfy'
+$flag = Join-Path $dir 'disabled'
+$hook = Join-Path $env:USERPROFILE '.copilot\hooks\ntfy-notify.json'
 
-$isOn = Test-Path $on
-if ($Action -eq 'status') { Write-Host ("Notifications : " + $(if ($isOn) { 'ON' } else { 'OFF' })); exit 0 }
+# Migration : ancien mode par renommage
+if (-not (Test-Path $hook) -and (Test-Path "$hook.off")) { Rename-Item "$hook.off" (Split-Path $hook -Leaf) }
+if (-not (Test-Path $hook)) { Write-Host 'Hook introuvable : lancez install.ps1.'; exit 1 }
 
-$target = switch ($Action) { 'on' { $true } 'off' { $false } default { -not $isOn } }
+$isOn = -not (Test-Path $flag)
+$target = switch ($Action) { 'on' { $true } 'off' { $false } 'status' { $isOn } default { -not $isOn } }
 
-if ($target -and -not $isOn) {
-    if (-not (Test-Path $off)) { Write-Host 'Hook introuvable : lancez install.ps1.'; exit 1 }
-    Rename-Item $off (Split-Path $on -Leaf)
-} elseif (-not $target -and $isOn) {
-    Rename-Item $on (Split-Path $off -Leaf) -Force
+if ($Action -ne 'status') {
+    if ($target) { Remove-Item $flag -Force -ErrorAction SilentlyContinue }
+    else { New-Item -ItemType File -Force $flag | Out-Null }
 }
-Write-Host ("Notifications : " + $(if ($target) { 'ON' } else { 'OFF' }) + ' (effectif au prochain démarrage de Copilot)')
+Write-Host ("Notifications : " + $(if ($target) { 'ON' } else { 'OFF' }) + ' (immédiat)')

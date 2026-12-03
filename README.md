@@ -38,7 +38,7 @@ Installée par `install.ps1` (ajoute `~/.copilot/ntfy/bin` au PATH utilisateur ;
 CPUSH          # bascule ON <-> OFF
 CPUSH on|off|status
 ```
-Elle renomme `hooks\ntfy-notify.json` en `.json.off` ; redémarrer Copilot pour que le changement s'applique.
+Elle crée/supprime le drapeau `~/.copilot/ntfy/disabled`, lu par le hook à chaque événement : l'effet est **immédiat**, sans redémarrer Copilot (utilisable aussi via `!CPUSH` dans Copilot). Si le hook a été chargé avant la mise à jour, redémarrer Copilot une fois.
 
 ## Désactiver
 ```powershell

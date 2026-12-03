@@ -7,6 +7,7 @@ param([string]$Event = 'notification')
 
 $ErrorActionPreference = 'Continue'
 $dir = Join-Path $env:USERPROFILE '.copilot\ntfy'
+if (Test-Path (Join-Path $dir 'disabled')) { exit 0 }
 
 try {
     $raw = [Console]::In.ReadToEnd()
