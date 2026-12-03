@@ -5,7 +5,10 @@
 param([switch]$KeepConfig)
 
 $h = Join-Path $env:USERPROFILE '.copilot'
-Remove-Item (Join-Path $h 'hooks\ntfy-notify.json') -Force -ErrorAction SilentlyContinue
+Remove-Item (Join-Path $h 'hooks\ntfy-notify.json*') -Force -ErrorAction SilentlyContinue
+$bin = Join-Path $h 'ntfy\bin'
+$p = [Environment]::GetEnvironmentVariable('Path', 'User')
+[Environment]::SetEnvironmentVariable('Path', (($p -split ';' | Where-Object { $_ -and $_ -ne $bin }) -join ';'), 'User')
 if ($KeepConfig) {
     Remove-Item (Join-Path $h 'ntfy\*.ps1') -Force -ErrorAction SilentlyContinue
 } else {

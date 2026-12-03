@@ -32,6 +32,14 @@ Installe dans `%USERPROFILE%\.copilot\` :
 ```
 Test réel : redémarrer `copilot`, vérifier le hook avec `/env`, puis demander une action nécessitant autorisation (ex. « crée un fichier test.txt » sans allow-all) ou une question via ask_user.
 
+## Commande rapide CPUSH
+Installée par `install.ps1` (ajoute `~/.copilot/ntfy/bin` au PATH utilisateur ; ouvrir un nouveau terminal).
+```
+CPUSH          # bascule ON <-> OFF
+CPUSH on|off|status
+```
+Elle renomme `hooks\ntfy-notify.json` en `.json.off` ; redémarrer Copilot pour que le changement s'applique.
+
 ## Désactiver
 ```powershell
 .\scripts\uninstall.ps1             # supprime hook + scripts + topic

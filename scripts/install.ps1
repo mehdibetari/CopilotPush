@@ -19,7 +19,16 @@ $ntfyDir = Join-Path $home_ 'ntfy'
 $hooksDir = Join-Path $home_ 'hooks'
 New-Item -ItemType Directory -Force $ntfyDir, $hooksDir | Out-Null
 
-Copy-Item (Join-Path $src 'ntfy-send.ps1'), (Join-Path $src 'copilot-notify-hook.ps1') $ntfyDir -Force
+Copy-Item (Join-Path $src 'ntfy-send.ps1'), (Join-Path $src 'copilot-notify-hook.ps1'), (Join-Path $src 'cpush.ps1') $ntfyDir -Force
+
+# Commande globale CPUSH (on/off) : dossier bin ajouté au PATH utilisateur
+$binDir = Join-Path $ntfyDir 'bin'
+New-Item -ItemType Directory -Force $binDir | Out-Null
+Copy-Item (Join-Path $src 'cpush.cmd') $binDir -Force
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+if (($userPath -split ';') -notcontains $binDir) {
+    [Environment]::SetEnvironmentVariable('Path', ($userPath.TrimEnd(';') + ';' + $binDir), 'User')
+}
 
 # Config (hors dépôt) : topic conservé si déjà présent
 $cfgPath = Join-Path $ntfyDir 'config.json'
