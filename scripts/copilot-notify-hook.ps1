@@ -30,7 +30,9 @@ try {
     }
 
     $type = Get-Field $p @('notification_type', 'notificationType', 'type', 'kind', 'reason')
+    if ($Event -eq 'agentStop') { $type = 'stop' }
     $text = Get-Field $p @('message', 'text', 'body', 'title')
+    if (-not $text -and $Event -eq 'agentStop') { $text = 'Copilot a terminé sa réponse.' }
     $cwd = Get-Field $p @('cwd')
     $project = if ($cwd) { Split-Path $cwd -Leaf } else { $null }
 
